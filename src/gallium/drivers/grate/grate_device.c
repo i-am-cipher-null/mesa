@@ -42,50 +42,6 @@
 #include "grate_device.h"
 #include "grate_bo.h"
 
-static enum drm_tegra_soc_id read_chip_id(const char *path)
-{
-	FILE *file = fopen(path, "r");
-	if (file) {
-		unsigned int id = 0;
-
-		if (fscanf(file, "%d", &id) != 1)
-			fprintf(stderr, "fscanf failed for %s\n", path);
-		fclose(file);
-
-		switch (id) {
-		case 0x20:
-			return DRM_TEGRA_SOC_T20;
-		case 0x30:
-			return DRM_TEGRA_SOC_T30;
-		case 0x35:
-			return DRM_TEGRA_SOC_T114;
-		}
-
-		return DRM_TEGRA_SOC_UNKNOWN;
-	} else if (getenv("GRATE_SOC")) {
-		// Fix me: my brain is fried :)
-		char *str = getenv("GRATE_SOC");
-		printf("forced SoC: %s\n", str);
-		return DRM_TEGRA_SOC_T30;
-	}
-
-	return DRM_TEGRA_SOC_INVALID;
-}
-
-enum drm_tegra_soc_id drm_tegra_get_soc_id(void)
-{
-	static enum drm_tegra_soc_id sid = DRM_TEGRA_SOC_INVALID;
-
-	if (sid != DRM_TEGRA_SOC_INVALID)
-		return sid;
-
-	sid = read_chip_id("/sys/devices/soc0/soc_id");
-	if (sid != DRM_TEGRA_SOC_INVALID)
-		return sid;
-
-	return DRM_TEGRA_SOC_UNKNOWN;
-}
-
 static void grate_device_setup_debug(struct grate_device *drm)
 {
 #ifndef NDEBUG
@@ -113,7 +69,6 @@ static int grate_device_wrap(struct grate_device **drmp, int fd, bool close)
 
     drm->close = close;
     drm->fd = fd;
-
 	grate_device_setup_debug(drm);
 	
     err = drm_tegra_channel_open(drm, DRM_TEGRA_GR3D, &drm_channel);

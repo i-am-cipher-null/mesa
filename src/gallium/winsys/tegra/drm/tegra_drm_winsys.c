@@ -27,33 +27,47 @@
 #include "util/u_screen.h"
 
 #ifdef GALLIUM_GRATE
-#include "grate/grate_device.h"
+#include <xf86drm.h>
 #include "grate/grate_screen.h"
 #endif
 #include "tegra_drm_public.h"
 
+#ifdef GALLIUM_GRATE
+static bool
+use_grate(int fd)
+{
+   drmDevicePtr dev;
+   bool use_grate = false;
+
+   if (drmGetDevice2(fd, 0, &dev) == 0) {
+      if (dev->bustype == DRM_BUS_HOST1X && dev->deviceinfo.host1x) {
+         char **compatible = dev->deviceinfo.host1x->compatible;
+         for (char **compat = compatible; *compat; compat++) {
+            if (strstr(*compat, "nvidia,tegra20") ||
+                strstr(*compat, "nvidia,tegra30") ||
+                strstr(*compat, "nvidia,tegra114"))
+               use_grate = true;
+         }
+      }
+      drmFreeDevice(&dev);
+   }
+   return use_grate;
+}
+#endif
+
 static struct pipe_screen *
 tegra_or_grate_screen_create(int fd, const struct pipe_screen_config *config,
                              struct renderonly *ro) {
-   struct pipe_screen *screen = NULL;
-   bool is_grate = false;
-
 #ifdef GALLIUM_GRATE
-   is_grate = drm_tegra_get_soc_id() != DRM_TEGRA_SOC_UNKNOWN
-      && drm_tegra_get_soc_id() != DRM_TEGRA_SOC_INVALID;
-
-   if (is_grate) {
-      screen = grate_screen_create(fd);
-   }
+   if (use_grate(fd))
+      return grate_screen_create(fd);
 #endif
 
 #ifdef GALLIUM_TEGRA
-   if (!is_grate) {
-      screen = tegra_screen_create(fd);
-   }
+   return tegra_screen_create(fd);
 #endif
 
-   return screen;
+   return NULL;
 }
 
 struct pipe_screen *

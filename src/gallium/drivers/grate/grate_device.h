@@ -12,24 +12,6 @@
 #define __maybe_unused  __attribute__((unused))
 #endif
 
-enum drm_tegra_soc_id {
-	DRM_TEGRA_SOC_INVALID,
-	DRM_TEGRA_SOC_UNKNOWN,
-	DRM_TEGRA_SOC_T20,
-	DRM_TEGRA_SOC_T30,
-	DRM_TEGRA_SOC_T114,
-};
-
-static __maybe_unused const char * const drm_tegra_soc_names[] = {
-	[DRM_TEGRA_SOC_INVALID] = "invalid",
-	[DRM_TEGRA_SOC_UNKNOWN] = "unknown",
-	[DRM_TEGRA_SOC_T20] = "Tegra20",
-	[DRM_TEGRA_SOC_T30] = "Tegra30",
-	[DRM_TEGRA_SOC_T114] = "Tegra114",
-};
-
-enum drm_tegra_soc_id drm_tegra_get_soc_id(void);
-
 struct grate_device {
     bool close;
 
