@@ -4,6 +4,8 @@
 #include "drm-shim/drm_shim.h"
 #include "drm-uapi/tegra_drm.h"
 
+#include "../drm/tegra_private.h"
+
 #include "util/u_math.h"
 
 bool drm_shim_driver_prefers_first_render_node = true;
@@ -44,6 +46,21 @@ tegra_ioctl_gem_mmap(int fd, unsigned long request, void *arg)
    return 0;
 }
 
+static int
+tegra_ioctl_channel_open(int fd, unsigned long request, void *arg)
+{
+   struct drm_tegra_channel_open *copen = arg;
+
+   assert(copen->host1x_class == HOST1X_CLASS_GR2D ||
+          copen->host1x_class == HOST1X_CLASS_GR3D);
+
+   copen->context = 0;
+   copen->version = 0x20;
+   copen->capabilities = 0;
+
+   return 0;
+}
+
 static ioctl_fn_t driver_ioctls[] = {
    [DRM_TEGRA_GEM_CREATE] = tegra_ioctl_gem_create,
    [DRM_TEGRA_GEM_MMAP] = tegra_ioctl_gem_mmap,
@@ -59,14 +76,14 @@ static ioctl_fn_t driver_ioctls[] = {
    [DRM_TEGRA_GEM_GET_TILING] = tegra_ioctl_noop,
    [DRM_TEGRA_GEM_SET_FLAGS] = tegra_ioctl_noop,
    [DRM_TEGRA_GEM_GET_FLAGS] = tegra_ioctl_noop,
-   [DRM_COMMAND_BASE + 0x10] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_OPEN
-   [DRM_COMMAND_BASE + 0x11] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_CLOSE
-   [DRM_COMMAND_BASE + 0x12] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_MAP
-   [DRM_COMMAND_BASE + 0x13] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_UNMAP
-   [DRM_COMMAND_BASE + 0x14] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_SUBMIT
-   [DRM_COMMAND_BASE + 0x20] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_SYNCPOINT_ALLOCATE
-   [DRM_COMMAND_BASE + 0x21] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_SYNCPOINT_FREE
-   [DRM_COMMAND_BASE + 0x22] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_SYNCPOINT_WAIT
+   [0x10] = tegra_ioctl_channel_open, //DRM_IOCTL_TEGRA_CHANNEL_OPEN
+   [0x11] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_CLOSE
+   [0x12] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_MAP
+   [0x13] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_UNMAP
+   [0x14] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_CHANNEL_SUBMIT
+   [0x20] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_SYNCPOINT_ALLOCATE
+   [0x21] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_SYNCPOINT_FREE
+   [0x22] = tegra_ioctl_noop, //DRM_IOCTL_TEGRA_SYNCPOINT_WAIT
 };
 
 void
