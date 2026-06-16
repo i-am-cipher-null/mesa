@@ -16,6 +16,8 @@
 
 #include "host1x01_hardware.h"
 
+#include "tegra_private.h"
+
 static int
 grate_channel_create(struct grate_context *context,
                      enum drm_tegra_class class,
@@ -121,6 +123,8 @@ grate_screen_context_create(struct pipe_screen *pscreen,
       FREE(context);
       return NULL;
    }
+
+   context->gr3d_version = context->gr3d->stream.channel->version;
 
    slab_create_child(&context->transfer_pool, &screen->transfer_pool);
 

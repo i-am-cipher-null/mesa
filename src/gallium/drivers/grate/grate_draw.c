@@ -50,7 +50,6 @@ grate_primitive_type(enum mesa_prim mode)
 static int
 grate_init_state(struct grate_context *context, uint32_t **ptrp)
 {
-   enum drm_tegra_soc_id soc_id = context->drm->soc_id;
    uint32_t *ptr = *ptrp;
 
    /* Tegra114 specific stuff */
@@ -232,7 +231,7 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
 
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_PSEQ_FLUSH, 0));
 
-   if (soc_id == DRM_TEGRA_SOC_T114)
+   if (context->gr3d_version >= 0x35)
       GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_PSEQ_CTL | 0x2200,
                                                 TGR3D_PSEQ_CTL_MERGE_SPAN_STARTS |
                                                 TGR3D_PSEQ_CTL_MERGE_REGISTERS |
@@ -289,7 +288,7 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_GLOBAL_S_OPERATION_FRONT, 0));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_GLOBAL_S_OPERATION_BACK, 0));
 
-   if (soc_id == DRM_TEGRA_SOC_T114) {
+   if (context->gr3d_version >= 0x35) {
       GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x41a, 0xa00));
       GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x416, 0x140));
    }

@@ -168,7 +168,6 @@ grate_create_fs_state(struct pipe_context *pcontext,
    grate_trace();
    struct grate_context *context = grate_context(pcontext);
    struct grate_fragment_shader_state *so = CALLOC_STRUCT(grate_fragment_shader_state);
-   enum drm_tegra_soc_id soc_id = context->drm->soc_id;
 
    if (!so)
       return NULL;
@@ -219,7 +218,7 @@ grate_create_fs_state(struct pipe_context *pcontext,
    // TODO: document/convert these values
    PUSH(0x00000040);
 
-   if (soc_id == DRM_TEGRA_SOC_T114) {
+   if (context->gr3d_version >= 0x35) {
       // TODO: document/convert these values
       /* XXX: maybe not needed */
       PUSH(host1x_opcode_incr(0x547, 0x0002));
@@ -255,7 +254,7 @@ grate_create_fs_state(struct pipe_context *pcontext,
 
    PUSH(host1x_opcode_nonincr(REG_TGR3D_ALU_REMAP_DATA, num_fp_instrs));
    list_for_each_entry(struct fp_instr, instr, &fp.fp_instructions, link) {
-      if (soc_id == DRM_TEGRA_SOC_T114)
+      if (context->gr3d_version >= 0x35)
          PUSH(grate_fp_pack_alu_sched_t114(&instr->alu_sched));
       else
          PUSH(grate_fp_pack_sched(&instr->alu_sched));

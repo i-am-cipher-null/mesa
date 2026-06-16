@@ -42,9 +42,6 @@ struct grate_device {
 
    pthread_mutex_t bo_map_lock;
    struct util_sparse_array bo_map;
-   
-   // Identifies the SoC that this GPU belongs to
-   enum drm_tegra_soc_id soc_id;
 };
 
 int grate_device_new(int fd, struct grate_device **drmp);

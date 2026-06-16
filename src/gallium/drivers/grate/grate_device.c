@@ -113,8 +113,7 @@ static int grate_device_wrap(struct grate_device **drmp, int fd, bool close)
 
     drm->close = close;
     drm->fd = fd;
-    drm->soc_id = drm_tegra_get_soc_id();
-    
+
 	grate_device_setup_debug(drm);
 	
     err = drm_tegra_channel_open(drm, DRM_TEGRA_GR3D, &drm_channel);
