@@ -6,9 +6,31 @@
 
 #include "../drm/tegra_private.h"
 
+#include "util/os_misc.h"
 #include "util/u_math.h"
 
 bool drm_shim_driver_prefers_first_render_node = true;
+
+static uint32_t
+tegra_get_channel_version(uint32_t class)
+{
+   assert(class == HOST1X_CLASS_GR2D ||
+          class == HOST1X_CLASS_GR3D);
+
+   uint32_t channel_version = 0x20;
+
+   const char *override_soc = os_get_option("GRATE_SOC");
+   if (override_soc) {
+      if (strcmp(override_soc, "T20"))
+         channel_version = 0x20;
+      else if (strcmp(override_soc, "T30"))
+         channel_version = 0x30;
+      else if (strcmp(override_soc, "T114"))
+         channel_version = 0x35;
+   }
+
+   return channel_version;
+}
 
 static int
 tegra_ioctl_noop(int fd, unsigned long request, void *arg)
@@ -51,11 +73,8 @@ tegra_ioctl_channel_open(int fd, unsigned long request, void *arg)
 {
    struct drm_tegra_channel_open *copen = arg;
 
-   assert(copen->host1x_class == HOST1X_CLASS_GR2D ||
-          copen->host1x_class == HOST1X_CLASS_GR3D);
-
    copen->context = 0;
-   copen->version = 0x20;
+   copen->version = tegra_get_channel_version(copen->host1x_class);
    copen->capabilities = 0;
 
    return 0;
