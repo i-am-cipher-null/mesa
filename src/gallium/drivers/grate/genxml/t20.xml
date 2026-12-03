@@ -1133,13 +1133,6 @@ xsi:schemaLocation="http://nouveau.freedesktop.org/ rules-ng.xsd">
 		<bitfield name="LOG2_WIDTH" low="20" high="23" />
 		<bitfield name="BASE_LEVEL_ONLY" pos="24" type="TGR3D_STATE_ENABLE" />
 	</reg32>
-	<!--
-	  Additional descriptor words identified in the T114 initialization path.
-	  The current driver emits this block unconditionally, so it remains part
-	  of the baseline map until generation-specific gating is experimentally
-	  established. Descriptor fields are not decoded.
-	-->
-	<reg32 offset="0x770" name="TEXDESC_EXTRA" length="48" stride="1"/>
 	<reg32 offset="0x800" name="ALU_REMAP_OFFSET">
 		<bitfield name="INDEX" low="0" high="5" />
 		<bitfield name="BASE" low="6" high="11" />

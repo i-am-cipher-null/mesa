@@ -14,6 +14,8 @@ xsi:schemaLocation="http://nouveau.freedesktop.org/ rules-ng.xsd">
 -->
 
 <domain name="TGR3D_T114" width="32">
+	<!-- Additional texture descriptor words associated with T114. -->
+	<reg32 offset="0x770" name="TEXDESC_EXTRA" length="48" stride="1"/>
 </domain>
 
 </database>
