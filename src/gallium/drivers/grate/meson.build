@@ -60,6 +60,10 @@ files_libgrate = files(
 
 inc_libgrate = include_directories('drm')
 
+# Register headers are generated from the GR3D XML descriptions for every
+# build of the driver, not only when the auxiliary grate tools are enabled.
+subdir('genxml')
+
 libgrate = static_library(
   'grate',
   [files_libgrate],
@@ -67,7 +71,7 @@ libgrate = static_library(
     inc_src, inc_include, inc_gallium, inc_gallium_aux,
     inc_gallium_drivers, inc_libgrate,
   ],
-  dependencies : [dep_libdrm, dep_valgrind, idep_mesautil],
+  dependencies : [dep_libdrm, dep_valgrind, idep_mesautil, idep_grate_pack],
   gnu_symbol_visibility : 'hidden',
   build_by_default : false,
 )
@@ -81,6 +85,3 @@ if with_tools.contains('drm-shim')
   subdir('drm-shim')
 endif
 
-if with_tools.contains('grate')
-  subdir('genxml')
-endif
