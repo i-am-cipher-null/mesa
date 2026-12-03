@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<database xmlns="http://nouveau.freedesktop.org/"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://nouveau.freedesktop.org/ rules-ng.xsd">
+
+<!--
+  T114 / AR35 extension register map.
+
+  The additional texture-descriptor range noted in the driver as T114-related
+  is defined in t20.xml because the current command stream emits it
+  unconditionally; its generation gating remains unverified. Other T114-only
+  offsets without established semantics remain documented at their call
+  sites rather than being assigned fake UNKNOWN register names.
+-->
+
+<domain name="TGR3D_T114" width="32">
+</domain>
+
+</database>

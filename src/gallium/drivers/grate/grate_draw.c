@@ -52,7 +52,12 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
 {
    uint32_t *ptr = *ptrp;
 
-   /* Tegra114 specific stuff */
+   /*
+    * T114-specific initialization methods. The purpose of several offsets
+    * in this block has not been established; keep them as offsets rather
+    * than inventing register names for them. These writes remain unconditional
+    * for now; their actual generation availability still needs validation.
+    */
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0xe44, 0x0000));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x807, 0x0000));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0xc00, 0x0000));
@@ -73,7 +78,7 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0xc53, 0x0000));
 
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_incr(0xe70, 0x0010));
-   for (int i = 0; i < 16; i++)
+   for (int i = 0; i < 0x0010; i++)
       GRATE_PUSHBUF_WORD(ptr, 0x00000000);
 
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0xe80, 0x0f00));
@@ -82,7 +87,7 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0xe86, 0x0000));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0xe87, 0x0000));
 
-   /* Tegra30 specific stuff */
+   /* Diagnostic counter and GSHIM setup */
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_DW_TIMESTAMP_CTL, 0));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_DW_TIMESTAMP_LOW, 0));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_DW_TIMESTAMP_HIGH, 0));
@@ -106,16 +111,16 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
       GRATE_PUSHBUF_WORD(ptr, 0x00000000);
 
    /*
-    * Tegra114 has additional texture descriptors. The order may
-    * be important,hence it's placed in a middle of T30 regs until
-    * we'll know that this is unnecessary.
+    * T114 has an additional texture descriptor block. Keep it in its
+    * original position in the initialization sequence; its ordering
+    * relative to the base T20 texture descriptors may be significant.
     */
-   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_incr(0x770, 0x0030)); // TODO: no reg
-   for (int i = 0; i < 16 + 2 * 16; i++)
+   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_incr(REG_TGR3D_TEXDESC_EXTRA(0), REG_TGR3D_TEXDESC_EXTRA_LENGTH));
+   for (int i = 0; i < REG_TGR3D_TEXDESC_EXTRA_LENGTH; i++)
       GRATE_PUSHBUF_WORD(ptr, 0x00000000);
 
-   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x7e0, 0x0001)); // TODO: no reg
-   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x7e1, 0x0000)); // TODO: no reg
+   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x7e0, 0x0001));
+   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x7e1, 0x0000));
 
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_GSHIM_READ_SELECT, 0));
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(REG_TGR3D_GSHIM_STAT_ENABLE, 0));

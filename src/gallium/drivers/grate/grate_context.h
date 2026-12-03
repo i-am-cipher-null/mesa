@@ -10,7 +10,9 @@
 #include "grate_device.h"
 #include "grate_state.h"
 #include "grate_stream.h"
-#include "tgr_3d.xml.h"
+#include "tgr_3d_t20.xml.h"
+#include "tgr_3d_t30.xml.h"
+#include "tgr_3d_t114.xml.h"
 
 struct grate_framebuffer_state {
    struct pipe_framebuffer_state base;
