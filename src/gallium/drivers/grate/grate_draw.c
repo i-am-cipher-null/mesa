@@ -115,8 +115,8 @@ grate_init_state(struct grate_context *context, uint32_t **ptrp)
     * original position in the initialization sequence; its ordering
     * relative to the base T20 texture descriptors may be significant.
     */
-   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_incr(REG_TGR3D_TEXDESC_EXTRA(0), REG_TGR3D_TEXDESC_EXTRA_LENGTH));
-   for (int i = 0; i < REG_TGR3D_TEXDESC_EXTRA_LENGTH; i++)
+   GRATE_PUSHBUF_WORD(ptr, host1x_opcode_incr(REG_TGR3D_T114_TEXDESC_EXTRA(0), REG_TGR3D_T114_TEXDESC_EXTRA_LENGTH));
+   for (int i = 0; i < REG_TGR3D_T114_TEXDESC_EXTRA_LENGTH; i++)
       GRATE_PUSHBUF_WORD(ptr, 0x00000000);
 
    GRATE_PUSHBUF_WORD(ptr, host1x_opcode_imm(0x7e0, 0x0001));
